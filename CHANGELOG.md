@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+- Call-graph validation against a payer-owned service registry (cycles, duplicate edges, unknown and unreachable services).
+- Exact and basis-point allocation: merged recipients, largest-remainder rounding, canonical ordering, `bigint` amounts.
+- Plan ids and job references matching the contract (`planIdVector`, `orderVector` shared with the contract tests).
+- `CascadeClient`: network check, fund, claim and `get_plan` transactions through Stellar RPC, injected `Signer`.
+- `fundWithReconciliation` and `claimWithReconciliation`: check confirmed state before every submission.
+- Receipt and event decoding, and reconciliation of a signed plan against on-chain state.
+- Example `examples/three-agents.ts`, run on testnet with throwaway accounts.
