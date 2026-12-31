@@ -26,6 +26,8 @@ Requires Node.js 20 or later.
 
 ## Quick start
 
+A runnable offline version (no network) is in [docs/quick-start.md](docs/quick-start.md).
+
 ```ts
 import { Networks } from "@stellar/stellar-sdk";
 import {
@@ -69,7 +71,17 @@ signed amount.
 | Vectors | `weightVectors`, `planIdVector`, `orderVector` |
 
 Errors are `CascadeError` with a `code` (`CYCLE`, `UNKNOWN_SERVICE`, `ZERO_PAYOUT`, `SUM_MISMATCH`, `NETWORK_MISMATCH`,
-`PLAN_CONFLICT`, `NOT_CONFIRMED`, and others). Documentation: [docs/](docs/README.md).
+`PLAN_CONFLICT`, `NOT_CONFIRMED`, and others; all 14 are listed in [docs/reference/errors.md](docs/reference/errors.md)).
+
+## Documentation
+
+The [docs/](docs/README.md) folder is the source of the documentation site: [quick start](docs/quick-start.md) (runs offline),
+[concepts with worked numbers](docs/concepts.md), guides for [payers](docs/guides/payers.md),
+[recipients](docs/guides/recipients.md), [integrators](docs/guides/integrators.md),
+[reviewers](docs/guides/reviewers.md) and [maintainers](docs/guides/maintainers.md), the [SDK reference](docs/reference/sdk.md),
+the [threat model](docs/security/threat-model.md), [compatibility](docs/compatibility.md),
+[limitations](docs/limitations.md), [FAQ](docs/faq.md) and [troubleshooting](docs/troubleshooting.md). The contract has its own
+[documentation](https://github.com/cascade889/cascade-contract/tree/main/docs).
 
 ## Configuration
 
@@ -83,7 +95,8 @@ The library takes its RPC URL, network passphrase and contract id from `CascadeC
 
 ## Compatibility
 
-Node.js 20 and 22. `@stellar/stellar-sdk` 17.5.0. Contract built with soroban-sdk 30 (Protocol 30).
+Node.js 20 and 22 in CI (documentation commands also run on 24.15.0). `@stellar/stellar-sdk` 17.5.0. Contract built with soroban-sdk 30
+(Protocol 30). Full matrix: [docs/compatibility.md](docs/compatibility.md).
 
 ## Testing
 
@@ -91,7 +104,7 @@ Node.js 20 and 22. `@stellar/stellar-sdk` 17.5.0. Contract built with soroban-sd
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-Tests cover cycles, duplicate services, address normalization, rounding ties, zero payouts, large `i128` amounts,
+The suite is 40 tests in 6 files and needs no network. Tests cover cycles, duplicate services, address normalization, rounding ties, zero payouts, large `i128` amounts,
 ordering, a network mismatch, lost-response retries for funding and claims, and the shared plan-id and ordering vectors.
 
 ## Current limitations
@@ -105,7 +118,7 @@ ordering, a network mismatch, lost-response retries for funding and claims, and 
 ## Related projects
 
 [StellarSplit](https://github.com/Stellar-split/split-contracts) and
-[soroban-split](https://github.com/Inherited-will/soroban-split) split payments on-chain. Cascade adds call-graph validation,
+[soroban-split](https://github.com/Inherited-will/soroban-split) split payments on-chain. This SDK provides call-graph validation,
 deterministic allocation and claim reconciliation for agent jobs.
 
 ## Contributing

@@ -19,4 +19,5 @@ npm run typecheck && npm run lint && npm test && npm run build
 - Never commit keys, tokens or `.env` files. Testnet and local networks only.
 - Update `README.md`, `docs/` and `CHANGELOG.md` when behaviour changes.
 
-Open work is listed in [docs/wave-issues.md](docs/wave-issues.md).
+The [developer guide](docs/developer/setup.md) covers setup, architecture, tests, CI, adding a feature and releases. Open work is
+listed in [docs/wave-issues.md](docs/wave-issues.md); keep that file's section layout because `scripts/create-issues.sh` parses it.

@@ -1,28 +1,55 @@
 # Table of contents
 
 * [Introduction](README.md)
+* [Quick start](quick-start.md)
 * [Concepts and worked numbers](concepts.md)
+* [Glossary](glossary.md)
 
 ## Guides
 
 * [Payers and orchestrators](guides/payers.md)
 * [Recipients and relayers](guides/recipients.md)
-* [Reviewers and integrators](guides/reviewers.md)
+* [Integrators and developers](guides/integrators.md)
+* [Reviewers and security reviewers](guides/reviewers.md)
+* [Maintainers and contributors](guides/maintainers.md)
 
 ## Reference
 
-* [SDK](reference/sdk.md)
-* [Contract](reference/contract.md)
+* [SDK overview and export index](reference/sdk.md)
+* [Call graph](reference/graph.md)
+* [Allocation and addresses](reference/allocation.md)
+* [Plans](reference/plan.md)
+* [Client and transactions](reference/client.md)
+* [Reconciliation](reference/reconciliation.md)
+* [Receipts and vectors](reference/receipts-and-vectors.md)
+* [Contract reference](reference/contract.md)
+* [Events and storage](reference/events-and-storage.md)
 * [Errors](reference/errors.md)
+* [Configuration](reference/configuration.md)
+
+## Security and compatibility
+
+* [Security and threat model](security/threat-model.md)
+* [Compatibility](compatibility.md)
+* [Limitations and known gaps](limitations.md)
+
+## Help
+
+* [FAQ](faq.md)
+* [Troubleshooting](troubleshooting.md)
 
 ## Developer guide
 
 * [Setup and environment](developer/setup.md)
-* [Architecture and cost](developer/architecture.md)
+* [Architecture and layout](developer/architecture.md)
+* [Testing](developer/testing.md)
+* [Continuous integration](developer/ci.md)
+* [Adding a feature](developer/adding-a-feature.md)
+* [Release checklist](developer/release.md)
 
 ## Project
 
 * [Contributing](project/contributing.md)
 * [Wave issues](wave-issues.md)
-* [Security](project/security.md)
+* [Security policy](project/security.md)
 * [Changelog](project/changelog.md)

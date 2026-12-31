@@ -9,3 +9,5 @@
 - `fundWithReconciliation` and `claimWithReconciliation`: check confirmed state before every submission.
 - Receipt and event decoding, and reconciliation of a signed plan against on-chain state.
 - Example `examples/three-agents.ts`, run on testnet with throwaway accounts.
+- Documentation: introduction, concepts with worked numbers, quick start, guides per reader type, full reference, threat model,
+  compatibility, limitations, FAQ, troubleshooting and a developer guide (`docs/`).

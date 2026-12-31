@@ -1,5 +1,8 @@
 # Contributing
 
+Thank you for helping. This page is the short form; the workflow is in
+[Maintainers and contributors](../guides/maintainers.md) and the mechanics are in the [Developer guide](../developer/setup.md).
+
 ## Setup
 
 Node.js 20 or later.
@@ -8,6 +11,9 @@ Node.js 20 or later.
 npm ci
 npm run typecheck && npm run lint && npm test && npm run build
 ```
+
+The contract repository has its own setup (Rust 1.91 or later): see its
+[developer guide](https://github.com/cascade889/cascade-contract/blob/main/docs/development.md).
 
 ## Guidelines
 
@@ -18,5 +24,6 @@ npm run typecheck && npm run lint && npm test && npm run build
   [cascade-contract](https://github.com/cascade889/cascade-contract).
 - Never commit keys, tokens or `.env` files. Testnet and local networks only.
 - Update `README.md`, `docs/` and `CHANGELOG.md` when behaviour changes.
+- Keep public text factual: state limitations plainly, and avoid comparisons with other projects.
 
-Open work is listed in [docs/wave-issues.md](docs/wave-issues.md).
+Open work is listed in [Wave issues](../wave-issues.md). Keep that page's layout intact: `scripts/create-issues.sh` parses it.

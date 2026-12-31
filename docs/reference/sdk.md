@@ -1,29 +1,61 @@
-# SDK reference
+# SDK reference: overview
+
+The package `@cascade889/cascade-sdk` re-exports eight modules from `src/index.ts`. This page lists every export; the linked
+pages give signatures, behaviour, errors and examples.
+
+Conventions used throughout:
+
+- **Addresses** are Stellar strkeys: `G...` (account) or `C...` (contract). Input is trimmed and upper-cased by
+  `normalizeAddress`; outputs are always the normalized form.
+- **Amounts** are `bigint` in the token's smallest unit and must lie in `0..I128_MAX` (`2^127 - 1`).
+- **Identifiers** (`jobRef`, `planId`) are 64 lowercase hex characters (32 bytes).
+- **Errors** thrown by the SDK's own validation are `CascadeError` with a `code`; see [SDK errors](errors.md). Errors from the
+  network layer (`@stellar/stellar-sdk`) propagate unchanged unless noted.
+- The package is ESM only and requires Node.js 20 or later.
+
+## Export index
+
+| Export | Kind | Module | Reference |
+|---|---|---|---|
+| `CascadeErrorCode` | type | `errors.ts` | [Errors](errors.md) |
+| `CascadeError` | class | `errors.ts` | [Errors](errors.md) |
+| `I128_MAX` | const | `address.ts` | [Allocation and addresses](allocation.md#addresses-and-ranges) |
+| `normalizeAddress` | function | `address.ts` | [Allocation and addresses](allocation.md#addresses-and-ranges) |
+| `addressBytes` | function | `address.ts` | [Allocation and addresses](allocation.md#addresses-and-ranges) |
+| `compareAddresses` | function | `address.ts` | [Allocation and addresses](allocation.md#addresses-and-ranges) |
+| `assertI128` | function | `address.ts` | [Allocation and addresses](allocation.md#addresses-and-ranges) |
+| `CallEdge`, `CallGraph`, `ServiceRegistry`, `ValidatedGraph` | types | `graph.ts` | [Call graph](graph.md) |
+| `validateCallGraph` | function | `graph.ts` | [Call graph](graph.md) |
+| `sharesFromPolicy` | function | `graph.ts` | [Call graph](graph.md) |
+| `MAX_RECIPIENTS`, `TOTAL_BPS` | consts | `allocation.ts` | [Allocation and addresses](allocation.md) |
+| `Allocation`, `WeightedShare` | types | `allocation.ts` | [Allocation and addresses](allocation.md) |
+| `allocateExact`, `allocateWeights` | functions | `allocation.ts` | [Allocation and addresses](allocation.md) |
+| `Plan` | type | `plan.ts` | [Plans](plan.md) |
+| `deriveJobRef`, `derivePlanId`, `buildPlan`, `summarizePlan`, `planFingerprint` | functions | `plan.ts` | [Plans](plan.md) |
+| `OnChainAllocation`, `OnChainPlan`, `CascadeEvent`, `Reconciliation` | types | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md) |
+| `decodePlan`, `decodeEvent`, `matchesPlan`, `reconcile` | functions | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md), [Reconciliation](reconciliation.md) |
+| `Signer`, `CascadeConfig` | types | `transactions.ts` | [Client](client.md) |
+| `allocationToScVal`, `fundArgs`, `claimArgs` | functions | `transactions.ts` | [Client](client.md#argument-encoders) |
+| `CascadeClient` | class | `transactions.ts` | [Client](client.md) |
+| `PlanChain`, `ClaimChain` | types | `transactions.ts` | [Reconciliation](reconciliation.md) |
+| `rpcChain`, `rpcClaimChain` | functions | `transactions.ts` | [Reconciliation](reconciliation.md) |
+| `fundWithReconciliation`, `claimWithReconciliation` | functions | `transactions.ts` | [Reconciliation](reconciliation.md) |
+| `WeightVector`, `weightVectors`, `planIdVector`, `orderVector` | type, consts | `vectors.ts` | [Receipts and vectors](receipts-and-vectors.md#shared-test-vectors) |
+
+## Typical call order
 
 ```ts
-validateCallGraph(graph: { root: string; edges: { caller: string; callee: string }[] }, registry): ValidatedGraph
-sharesFromPolicy(graph: ValidatedGraph, policyBps: Record<string, bigint>): WeightedShare[]
-allocateWeights(total: bigint, shares: WeightedShare[]): Allocation[]   // basis points, sum 10,000
-allocateExact(total: bigint, items: Allocation[]): Allocation[]         // exact amounts, must sum to total
-deriveJobRef(jobId: string): string                                      // 64 hex chars
-derivePlanId(payer: string, jobRef: string): string
-buildPlan({ jobRef, payer, total, allocations }): Plan
-summarizePlan(plan: Plan, decimals = 7): string
-planFingerprint(plan: Plan): string
+validateCallGraph(graph, registry)           // -> ValidatedGraph
+sharesFromPolicy(validated, policyBps)       // -> WeightedShare[]
+allocateWeights(total, shares)               // -> Allocation[]   (or allocateExact)
+buildPlan({ jobRef, payer, total, allocations })   // -> Plan
+summarizePlan(plan, decimals)                // -> string for the signer
+fundWithReconciliation(rpcChain(client, signer), plan)           // -> Reconciliation
+claimWithReconciliation(rpcClaimChain(client, signer), plan.planId, recipient)   // -> { recipient, amount }
 ```
 
-`CascadeClient(config: { rpcUrl, networkPassphrase, contractId, allowHttp? })`
+## Related references
 
-| Method | Purpose |
-|---|---|
-| `assertNetwork()` | Throws `NETWORK_MISMATCH` if the RPC node is on another network |
-| `prepareFund(plan)` | Simulate and assemble the `fund` transaction; the payer is the source |
-| `prepareClaim(planId, recipient, source)` | Assemble a `claim`; `source` pays the fee |
-| `getPlan(planId, source)` | Confirmed state by simulation, or `null` |
-| `signAndSubmit(tx, signer)` | Sign, send and poll until confirmed |
-
-Reconciliation: `fundWithReconciliation(chain, plan, { maxAttempts })`, `claimWithReconciliation(chain, planId, recipient)`,
-adapters `rpcChain` and `rpcClaimChain`, and `reconcile(plan, onChain)` which returns funded, claimed and unclaimed lists or
-throws `PLAN_CONFLICT`. Receipts: `decodePlan`, `decodeEvent`, `matchesPlan`.
-
-Amounts are `bigint` and checked against the `i128` range. Recipients are `G...` or `C...` addresses.
+- [Contract reference](contract.md): the on-chain ABI the client encodes against.
+- [Events and storage](events-and-storage.md): what `decodeEvent` and `decodePlan` read.
+- [Configuration](configuration.md): `CascadeConfig` and environment variables.
