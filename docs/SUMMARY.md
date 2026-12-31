@@ -27,6 +27,13 @@
 * [Errors](reference/errors.md)
 * [Configuration](reference/configuration.md)
 
+## Contract repository
+
+* [Deployment](contract/deployment.md)
+* [Calling the contract directly](contract/integration.md)
+* [Storage and TTL](contract/storage-and-ttl.md)
+* [Cost at the recipient cap](contract/cost.md)
+
 ## Security and compatibility
 
 * [Security and threat model](security/threat-model.md)
