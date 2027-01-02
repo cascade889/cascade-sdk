@@ -64,6 +64,18 @@ function safeNative(v: xdr.ScVal): unknown {
   return scValToNative(v);
 }
 
+/** A Cascade event with where it was recorded. */
+export type CascadeReceipt = CascadeEvent & {
+  /** RPC event id. Unique, and ordered within the ledger. */
+  id: string;
+  ledger: number;
+  closedAt: string;
+  txHash: string;
+};
+
+/** Event schema version this SDK decodes. */
+export const SUPPORTED_EVENT_VERSION = 1;
+
 /** True when confirmed on-chain state is exactly the plan the payer signed. */
 export function matchesPlan(onChain: OnChainPlan, plan: Plan): boolean {
   if (onChain.payer !== plan.payer || onChain.total !== plan.total) return false;
