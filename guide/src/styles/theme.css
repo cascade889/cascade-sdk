@@ -1,0 +1,15 @@
+:root {
+  --sl-color-accent-low: #0c2f2f;
+  --sl-color-accent: #1f8f86;
+  --sl-color-accent-high: #b4ece6;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d3f1ee;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #0b3f3b;
+}
+/* Wide reference tables scroll inside the page instead of stretching it. */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}
