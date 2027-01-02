@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "services": [
+    { "name": "orchestrator", "bps": 5000, "minAmount": "1000000" },
+    { "name": "scraper", "bps": 3000, "minAmount": "1000000" },
+    { "name": "summarizer", "bps": 2000 }
+  ]
+}

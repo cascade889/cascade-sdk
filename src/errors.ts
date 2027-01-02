@@ -12,7 +12,11 @@ export type CascadeErrorCode =
   | "SUM_MISMATCH"
   | "NETWORK_MISMATCH"
   | "PLAN_CONFLICT"
-  | "NOT_CONFIRMED";
+  | "NOT_CONFIRMED"
+  | "SIMULATION_FAILED"
+  | "INVALID_POLICY"
+  | "BELOW_MINIMUM"
+  | "STORE_ERROR";
 
 export class CascadeError extends Error {
   constructor(

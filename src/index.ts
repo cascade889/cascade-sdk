@@ -5,4 +5,5 @@ export * from "./allocation.js";
 export * from "./plan.js";
 export * from "./receipts.js";
 export * from "./transactions.js";
+export * from "./policy.js";
 export * from "./vectors.js";
