@@ -45,25 +45,25 @@ One token per deployment; to pay in several tokens deploy several contracts.
 |---|---|---|
 | `G...` account | Yes (required by the SDK client) | Yes |
 | `C...` contract | No in the SDK client (payer is the transaction source); the contract itself accepts any `Address` | Yes in both |
-| `M...` muxed account | No | No (`INVALID_ADDRESS`) |
+| `M...` muxed account | No as payer. Accepted as the fee source of a claim, where it resolves to its base `G...` account | No (`INVALID_ADDRESS`) |
 | `W...` muxed contract (Protocol 30) | No | No (`INVALID_ADDRESS`) |
 
 ## Measured cost
 
-From `tests/wasm_cost.rs`, run for this documentation against the compiled Wasm (25,184 bytes) with a Stellar Asset Contract token
+From `tests/wasm_cost.rs`, run for this documentation against the compiled Wasm (10,678 bytes) with a Stellar Asset Contract token
 at the 16-recipient cap. The test environment enforces mainnet per-transaction limits. The fee column is the host's estimate with the
 test environment's fee configuration (including rent for the entries written); a live network's figures differ, and simulation
 through RPC gives the real value for a given transaction.
 
 | Call | Instructions | Memory bytes | Write entries | Write bytes | Read entries (in memory) | Event bytes | Fee estimate (stroops) |
 |---|---|---|---|---|---|---|---|
-| `fund` | 1,453,660 | 1,324,750 | 5 | 3,032 | 9 | 508 | 41,029,842 |
-| `claim` | 1,097,912 | 1,311,150 | 4 | 2,960 | 7 | 464 | 1,145,963 |
-| `get_plan` | 515,470 | 1,251,696 | 0 | 0 | 3 | 0 | 361 |
-| `extend_plan` | 467,821 | 1,246,839 | 0 | 0 | 3 | 0 | 328 |
+| `fund` | 1,209,230 | 1,305,138 | 5 | 3,032 | 9 | 508 | 41,029,671 |
+| `claim` | 958,930 | 1,291,538 | 4 | 2,960 | 7 | 464 | 1,145,866 |
+| `get_plan` | 483,692 | 1,232,084 | 0 | 0 | 3 | 0 | 339 |
+| `extend_plan` | 456,967 | 1,227,909 | 0 | 0 | 4 | 0 | 320 |
 
 The test fails if any call needs 50,000,000 instructions or more, which leaves room for tokens that cost more than the Stellar
-Asset Contract. 41,029,842 stroops is 4.1029842 lumens; 1,145,963 stroops is 0.1145963 lumens. The much larger `fund` figure
+Asset Contract. 41,029,671 stroops is 4.1029671 lumens; 1,145,866 stroops is 0.1145866 lumens. The much larger `fund` figure
 reflects rent for newly written persistent entries for the TTL set at funding. Reproduce with the commands on the
 [contract cost page](https://github.com/cascade889/cascade-contract/blob/main/docs/cost.md).
 

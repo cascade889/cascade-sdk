@@ -134,13 +134,14 @@ cargo test --locked
 Results from the run recorded for this documentation:
 
 ```
-tests/claims.rs          running 5 tests   ... test result: ok. 5 passed
+tests/archival.rs        running 1 test    ... test result: ok. 1 passed
+tests/claims.rs          running 6 tests   ... test result: ok. 6 passed
 tests/funding.rs         running 10 tests  ... test result: ok. 10 passed
 tests/token_behaviour.rs running 2 tests   ... test result: ok. 2 passed
 tests/wasm_cost.rs       running 1 test    ... 1 ignored (needs the compiled Wasm)
 ```
 
-17 tests pass and the cost test is skipped until the Wasm exists. With a built Wasm (`stellar contract build`, which needs
+19 tests pass and the cost test is skipped until the Wasm exists. With a built Wasm (`stellar contract build`, which needs
 stellar-cli 30 or later) the cost suite runs:
 
 ```sh
@@ -150,15 +151,15 @@ cargo test --locked --release --test wasm_cost -- --ignored --nocapture
 Output (the same figures as the repository's cost page):
 
 ```
-wasm size: 25184 bytes
-fund (16 recipients): instructions=1453660 mem_bytes=1324750 write_entries=5 write_bytes=3032 memory_read_entries=9 events_bytes=508 fee_stroops=41029842
-claim (16 recipients): instructions=1097912 mem_bytes=1311150 write_entries=4 write_bytes=2960 memory_read_entries=7 events_bytes=464 fee_stroops=1145963
-get_plan (16 recipients): instructions=515470 mem_bytes=1251696 write_entries=0 write_bytes=0 memory_read_entries=3 events_bytes=0 fee_stroops=361
-extend_plan (16 recipients): instructions=467821 mem_bytes=1246839 write_entries=0 write_bytes=0 memory_read_entries=3 events_bytes=0 fee_stroops=328
+wasm size: 10678 bytes
+fund (16 recipients): instructions=1209230 mem_bytes=1305138 write_entries=5 write_bytes=3032 memory_read_entries=9 events_bytes=508 fee_stroops=41029671
+claim (16 recipients): instructions=958930 mem_bytes=1291538 write_entries=4 write_bytes=2960 memory_read_entries=7 events_bytes=464 fee_stroops=1145866
+get_plan (16 recipients): instructions=483692 mem_bytes=1232084 write_entries=0 write_bytes=0 memory_read_entries=3 events_bytes=0 fee_stroops=339
+extend_plan (16 recipients): instructions=456967 mem_bytes=1227909 write_entries=0 write_bytes=0 memory_read_entries=4 events_bytes=0 fee_stroops=320
 ```
 
-The numbers above came from running the test in the default test profile against the Wasm that had been built earlier in this
-workspace. CI runs it with `--release`; the instruction counts come from the compiled Wasm either way.
+The instruction counts come from the compiled Wasm, so they do not depend on the test profile. A different stellar-cli or Rust
+version can produce a slightly different Wasm and different numbers.
 
 ## 5. Run the testnet example (optional, needs a network)
 

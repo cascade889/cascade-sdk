@@ -34,7 +34,7 @@ Total size is small: the contract is four source files (a few hundred lines incl
 | G8 | `outstanding()` equals the sum of unclaimed amounts and the contract's balance covers it | `add_outstanding` on every `fund` and `claim` | `partial_claims_keep_balances_and_plan_state_consistent`, `outstanding_tracks_several_plans` |
 | G9 | Arithmetic cannot wrap | `checked_add` / `checked_sub` and `overflow-checks = true` in the release profile | `invalid_allocations_move_nothing` (overflow case) |
 | G10 | The plan id and ordering rules match the SDK | Shared vectors | `plan_id_matches_sdk_vector`, `host_order_matches_sdk_order_vector` |
-| G11 | There is no admin, upgrade, pause, cancel or refund | No such functions exist in `src/lib.rs`; the contract never calls `update_current_contract_wasm` | Inspect the interface (`contractspecv0` lists nine functions) |
+| G11 | There is no admin, upgrade, pause, cancel or refund | No such functions exist in `src/lib.rs`; the contract never calls `update_current_contract_wasm` | Inspect the interface (`contractspecv0` lists ten functions) |
 
 Guarantee G1 deserves a note: the test `payer_authorization_covers_the_complete_plan` asserts the exact authorization tree:
 `fund(job_ref, payer, total, allocations)` with one sub-invocation, `token.transfer(payer, contract, total)`. A signature over a
@@ -77,7 +77,7 @@ interface (functions, structs, error enum, both events and the storage key enum)
 | Can funds be recovered if a recipient key is lost? | No. There is no cancel, refund or sweep. Tokens sent directly to the contract address, outside `fund`, are also unrecoverable |
 | Can a recipient be censored by the token? | Yes, if the token's issuer can freeze, claw back or de-authorize. Cascade trusts the token chosen at deployment |
 | What if the token reenters or misreports balances? | The token is a deployment parameter and is trusted. Soroban does not allow a contract already on the call stack to be called again. Fee-on-transfer behaviour at funding is detected; other misreporting is not |
-| Is every entry kept alive? | Plans and the instance are extended on every touch; `extend_plan` extends the plan and the instance, **not** the `Outstanding` entry. See [Events and storage](../reference/events-and-storage.md) |
+| Is every entry kept alive? | Entries are extended when they are touched; `extend_plan` extends the plan, the `Outstanding` entry and the instance, and anyone can call it. See [Events and storage](../reference/events-and-storage.md) |
 | What is publicly visible? | Payer, recipients, amounts and the plan id of every plan, and the job reference (a hash if you used `deriveJobRef`) |
 | Is the allocation order a vulnerability? | The contract rejects unsorted input. Equal input produces equal plans |
 | Are mixed `G` and `C` recipients ordered consistently with the host? | By the same byte rule (see [Concepts](../concepts.md#canonical-address-order)); only an all-`G` vector is shared between the SDK and the contract tests |
@@ -86,7 +86,6 @@ interface (functions, structs, error enum, both events and the storage key enum)
 ## Known gaps relevant to a review
 
 - No third-party audit, no formal verification, no fuzzing, no property tests (a Wave issue covers allocation property tests).
-- Storage archival and restoration are not exercised by a test (a Wave issue covers it).
 - Behaviour against tokens with transfer hooks, freezing or clawback is documented, not tested.
 - The one-off testnet run described in the repository README is not part of CI.
 

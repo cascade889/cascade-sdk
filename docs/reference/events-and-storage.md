@@ -57,11 +57,11 @@ if the ledger close time changes.
 | `fund` | The new plan entry, `Outstanding`, the instance |
 | `claim` | The plan entry, `Outstanding`, the instance |
 | `get_plan` | The plan entry (a side effect of reading it) |
-| `extend_plan` | The plan entry and the instance. **Not** `Outstanding` |
+| `extend_plan` | The plan entry, `Outstanding`, the instance |
+| `get_share` | The plan entry (a side effect of reading it) |
 
 The test `extend_plan_restores_the_full_ttl` shows this. After funding, both persistent entries (the plan and `Outstanding`)
-have a TTL of 1,555,200. After 1,100,000 ledgers both read 455,200; after `extend_plan` the plan reads 1,555,200 while
-`Outstanding` still reads 455,200. (An extension happens only once fewer than 518,400 ledgers remain, that is, after more than
+have a TTL of 1,555,200. After 1,100,000 ledgers both read 455,200; after `extend_plan` both read 1,555,200 again. (An extension happens only once fewer than 518,400 ledgers remain, that is, after more than
 1,036,800 ledgers without a touch.)
 
 ## Archival and restoration
@@ -69,17 +69,17 @@ have a TTL of 1,555,200. After 1,100,000 ledgers both read 455,200; after `exten
 A persistent entry whose TTL runs out is archived: it cannot be used until it is restored, and restoring costs a fee. For Cascade
 this means:
 
-- A plan nobody touches for about 90 days can be archived. An archived entry is not deleted, so the id is not freed for reuse (not exercised by tests).
+- A plan nobody touches for about 90 days can be archived. An archived entry is not deleted, so the id is not freed for reuse.
 - A claim that touches an archived plan (or an archived `Outstanding`) needs the restoration to be part of the transaction's
   footprint. The simulation tells you; follow the RPC's guidance (a restore preamble, or automatic restoration since
   Protocol 23, depending on the node).
-- The SDK's `CascadeClient` does **not** handle a restore: it neither inspects the simulation's restore preamble nor submits a
-  restore transaction. Restore with another tool (for example the stellar CLI) and then claim.
-- Neither the contract tests nor the SDK tests exercise archival; this is a tracked [Wave issue](https://github.com/cascade889/cascade-contract/blob/main/docs/wave-issues.md).
+- The SDK's `CascadeClient` does **not** handle a restore preamble: if the node asks for a separate restore transaction, send
+  it with another tool (for example the stellar CLI) and then claim. Support in the client is a [Wave issue](../wave-issues.md).
+- The contract test suite archives a partly claimed plan, restores it and claims the remaining share. Shares paid before
+  archival stay paid.
 
 Practical advice: have the payer, the orchestrator or any interested party call `extend_plan` for plans that are still unclaimed
-well before the 90-day mark, and make sure some `fund` or `claim` touches the deployment within the same window so
-`Outstanding` is extended too. In the cost test, where the entries were freshly written, `extend_plan` is estimated at 328 stroops for 16 recipients (it had
+well before the 90-day mark. It extends `Outstanding` as well. In the cost test, where the entries were freshly written, `extend_plan` is estimated at 320 stroops for 16 recipients (it had
 nothing to extend); extending an entry that is close to expiry also pays rent for the extension.
 
 ## Contention
@@ -93,6 +93,8 @@ remain correct; a conflicting transaction waits or is retried by the network or 
 | Need | Use |
 |---|---|
 | One plan | `CascadeClient.getPlan` (simulation of `get_plan`) |
-| A history of fundings and claims | RPC `getEvents` with the contract id, decoded with `decodeEvent` |
+| One recipient's share | The contract's `get_share(plan_id, recipient)` |
+| A plan's fundings and claims | `CascadeClient.getReceipts(planId, { startLedger })` |
+| Events of every plan | RPC `getEvents` with the contract id, decoded with `decodeEvent` |
 | Raw entry and TTL | RPC `getLedgerEntries` with the key encodings above |
 | Total unclaimed | `outstanding()` |

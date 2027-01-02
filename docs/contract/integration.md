@@ -16,6 +16,7 @@ Testnet and local networks only. The contract is unaudited.
 | `fund` | `--job_ref <bytes32>`, `--payer <address>`, `--total <i128>`, `--allocations <vec<{amount, recipient}>>` | `bytes32` (plan id) |
 | `claim` | `--plan_id <bytes32>`, `--recipient <address>` | `i128` (amount paid) |
 | `get_plan` | `--plan_id <bytes32>` | `Plan` map |
+| `get_share` | `--plan_id <bytes32> --recipient <address>` | `AllocationStatus` map |
 | `extend_plan` | `--plan_id <bytes32>` | nothing |
 | `outstanding`, `token`, `max_recipients` | none | `i128`, `address`, `u32` |
 
@@ -157,7 +158,7 @@ Simulate first, let simulation compute the footprint and authorization, sign, se
 
 ## From another contract
 
-Calling `claim`, `get_plan` and `extend_plan` from another contract needs no authorization. Calling `fund` from a contract means
+Calling `claim`, `get_plan`, `get_share` and `extend_plan` from another contract needs no authorization. Calling `fund` from a contract means
 that contract is the payer and must authorize both the `fund` call and the nested token transfer. This path is not covered by
 this repository's tests.
 

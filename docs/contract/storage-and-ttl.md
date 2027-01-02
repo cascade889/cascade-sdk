@@ -46,8 +46,8 @@ and change if the network's ledger time changes.
 | `__constructor` | n/a | n/a | yes |
 | `fund` | yes (new) | yes | yes |
 | `claim` | yes | yes | yes |
-| `get_plan` | yes | no | no |
-| `extend_plan` | yes | **no** | yes |
+| `get_plan`, `get_share` | yes | no | no |
+| `extend_plan` | yes | yes | yes |
 | `outstanding`, `token`, `plan_id`, `max_recipients` | no | no | no |
 
 The source documents `bump_instance` as keeping the contract instance and its code alive.
@@ -60,10 +60,10 @@ The test funds a plan, then reads the TTL of the contract's two persistent entri
 |---|---|---|---|
 | After `fund` | 0 | 1,555,200 | 1,555,200 |
 | After advancing the ledger | 1,100,000 | 455,200 | 455,200 |
-| After `extend_plan` | 1,100,000 | 1,555,200 | 455,200 |
+| After `extend_plan` | 1,100,000 | 1,555,200 | 1,555,200 |
 
-455,200 is below the threshold (518,400), so `extend_plan` extends the plan to the full 1,555,200 while `Outstanding` stays at
-455,200. An entry with, say, 600,000 ledgers left would be left alone. Extension begins to take effect once more than
+455,200 is below the threshold (518,400), so `extend_plan` extends both entries to the full 1,555,200. Version 0.1.0 left
+`Outstanding` at 455,200 here. An entry with, say, 600,000 ledgers left would be left alone. Extension begins to take effect once more than
 1,036,800 ledgers (about 60 days) have passed since the last one.
 
 ## Archival and restoration
@@ -83,15 +83,17 @@ simulation returns a restore preamble to submit first. Use the `stellar` CLI's r
 simulation output of your RPC version.
 
 **What the repository verifies.** The tests check that `extend_plan` restores the full TTL, that TTLs are set when plans are
-written, and the numbers above. They do not archive an entry and restore it. A test that does so, including that a claimed share
-stays claimed after restoration, is a tracked issue in [Wave issues](https://github.com/cascade889/cascade-contract/blob/main/docs/wave-issues.md). The Cascade SDK does not issue restore
+written, and the numbers above. `shares_survive_archival_and_restoration` moves the ledger past the longest TTL, so every entry is
+archived, and then checks that the outstanding total and the plan are intact, that a paid share still returns `AlreadyClaimed`, and
+that the unpaid share is paid once. The test host emulates the automatic restoration of Protocol 23 and later; the same sequence has
+not been run on a live network, where waiting out the TTL takes about 90 days. The Cascade SDK does not issue separate restore
 operations.
 
 ## Operating rules
 
 1. For a plan that may stay unclaimed longer than about 60 days, call `extend_plan(plan_id)` periodically. Anyone can; it costs
    the caller a fee.
-2. Remember that `extend_plan` does not extend `Outstanding`. A deployment with no `fund` or `claim` activity for the whole TTL
-   window can have `Outstanding` expire, which blocks both. Keep activity, or restore when needed.
+2. `extend_plan` also extends `Outstanding` and the instance, which every plan of the deployment shares. One call for any live
+   plan therefore keeps the shared entries alive, but each plan entry still needs its own call.
 3. Monitor TTLs through RPC `getLedgerEntries` (it returns `liveUntilLedgerSeq` per entry) using the key encodings above.
 4. Budget for restoration fees when planning long-lived deployments.

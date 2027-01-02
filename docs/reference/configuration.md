@@ -35,9 +35,8 @@ network passphrase (`Networks.TESTNET`). Nothing in the example is configurable 
 
 The contract has one deployment-time setting: the constructor argument `token` (an address of a SEP-41 token contract).
 It cannot be changed afterwards. See the contract repository's
-[deployment guide](https://github.com/cascade889/cascade-contract/blob/main/docs/deployment.md). For the repository's own
-`.env.example` in the contract repository, `CASCADE_SECRET` and `CASCADE_NETWORK` are placeholder names only; no code in that
-repository reads them.
+[deployment guide](https://github.com/cascade889/cascade-contract/blob/main/docs/deployment.md). The contract repository's `scripts/deploy-testnet.sh` reads its own
+settings, described in that guide. It takes the name of a stellar CLI identity, never a secret key.
 
 ## Choosing network values
 

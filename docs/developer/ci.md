@@ -47,7 +47,7 @@ Steps:
 2. Install Rust stable with components and target; restore the Rust cache
 3. `cargo fmt --all --check`
 4. `cargo clippy --locked --all-targets -- -D warnings`
-5. `cargo test --locked` (17 host tests)
+5. `cargo test --locked` (19 host tests)
 6. Install stellar-cli 30.0.1 (soroban-sdk 30 builds contract Wasm only through stellar-cli 30 or later)
 7. `stellar contract build`
 8. `cargo test --locked --release --test wasm_cost -- --ignored --nocapture` (the Wasm cost test against mainnet limits)

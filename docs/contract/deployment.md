@@ -2,14 +2,34 @@
 
 > This page covers the [cascade-contract](https://github.com/cascade889/cascade-contract) repository. File paths and commands on it refer to that repository.
 
-This page shows how to build and deploy the contract to a testnet or a local network. There is no deployment script in the
-repository yet (a [Wave issue](https://github.com/cascade889/cascade-contract/blob/main/docs/wave-issues.md) tracks one), so the steps are manual. **Do not deploy to mainnet:** the contract
-is unaudited.
+This page shows how to build and deploy the contract to a testnet or a local network. **Do not deploy to mainnet:** the contract is
+unaudited.
 
-The commands were checked against the `stellar` CLI help for the flags used (`contract deploy`, `contract id asset`, `keys`). The
-`stellar contract build` and `deploy` steps need stellar-cli 30 or later for this soroban-sdk; the machine used to write this page
-had stellar-cli 27.1.0, so those two steps were not run here. The build artifact used for the cost figures was produced earlier
-in the same workspace (25,184 bytes).
+## The short way
+
+```sh
+scripts/deploy-testnet.sh
+```
+
+The script builds the Wasm, creates an identity named `cascade-deployer` in the `stellar` CLI key store and funds it through
+Friendbot if it does not exist, deploys with the native lumen's asset contract as the token, and calls `token` on the new contract to
+check it. Progress goes to stderr; stdout holds two lines you can `source` or copy:
+
+```
+CASCADE_CONTRACT_ID=C...
+CASCADE_TOKEN=C...
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `STELLAR_NETWORK` | `testnet` | Any other value is refused |
+| `CASCADE_DEPLOYER` | `cascade-deployer` | Identity in the CLI key store that pays for the deployment |
+| `CASCADE_TOKEN` | native lumen asset contract | SEP-41 token the deployment settles in |
+
+The rest of this page does the same by hand.
+
+`stellar contract build` and `deploy` need stellar-cli 30 or later for this soroban-sdk. With stellar-cli 30.0.1 the build gives a
+Wasm of 10,678 bytes.
 
 ## Prerequisites
 

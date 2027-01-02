@@ -17,6 +17,7 @@ Decoded from the `contractspecv0` section of the Wasm built from the current sou
 | `fund` | `job_ref: BytesN<32>`, `payer: Address`, `total: i128`, `allocations: Vec<Allocation>` | `Result<BytesN<32>, Error>` | `payer` must authorize these exact arguments |
 | `claim` | `plan_id: BytesN<32>`, `recipient: Address` | `Result<i128, Error>` (the amount paid) | None |
 | `get_plan` | `plan_id: BytesN<32>` | `Result<Plan, Error>` | None |
+| `get_share` | `plan_id: BytesN<32>`, `recipient: Address` | `Result<AllocationStatus, Error>` | None |
 | `extend_plan` | `plan_id: BytesN<32>` | `Result<(), Error>` | None |
 | `outstanding` | none | `i128` | None |
 | `token` | none | `Address` | None |
@@ -43,7 +44,7 @@ Fields of structs are encoded as maps with alphabetically sorted symbol keys, wh
 | `CascadeClient.prepareFund` / `prepareClaim` | `fund` / `claim` transactions |
 | `CascadeClient.getPlan` | simulates `get_plan` |
 | `derivePlanId` | local equivalent of `plan_id` |
-| `extend_plan`, `outstanding`, `token`, `max_recipients` | not wrapped; call through your own invocation (see the integration guide) |
+| `get_share`, `extend_plan`, `outstanding`, `token`, `max_recipients` | not wrapped; call through your own invocation (see the integration guide) |
 
 ## Behaviour summary
 
@@ -52,7 +53,8 @@ Fields of structs are encoded as maps with alphabetically sorted symbol keys, wh
 - `claim` marks the share claimed, decrements `outstanding`, transfers the stored amount to the stored recipient, emits
   `cascade_claimed` and returns the amount. Any account may submit it.
 - `get_plan` returns the plan and extends the plan's TTL as a side effect.
-- `extend_plan` extends the plan's and the contract instance's TTL. It does not extend the `Outstanding` entry.
+- `get_share` returns one recipient's amount and claimed flag, and extends the plan's TTL the same way.
+- `extend_plan` extends the TTL of the plan, the `Outstanding` entry and the contract instance.
 
 ## Errors
 
@@ -68,4 +70,4 @@ Codes 1 to 13; the full table with causes and fixes is on [Errors](errors.md#con
 | Recipients per plan | 16 | `MAX_RECIPIENTS` in `src/plan.rs`; `max_recipients()` |
 | Amount range | `1 .. i128::MAX` per allocation; sum must equal `total` | `plan::validate` |
 | Settlement tokens | exactly one per deployment | constructor |
-| Wasm size | 25,184 bytes in the recorded build | cost test output |
+| Wasm size | 10,678 bytes in the recorded build | cost test output |

@@ -50,7 +50,7 @@ local networks only.**
 | T8 | A failing recipient (for example no trustline, or a contract that rejects the transfer) blocks others | Each claim is a separate call; failure reverts only that call | The failing recipient's share stays unclaimable until the cause is fixed |
 | T9 | Funds locked forever (lost recipient key, wrong address in the registry) | None by design: there is no cancellation | Accepted limitation; verify addresses before funding |
 | T10 | Tokens sent directly to the contract address | They are not tracked in `outstanding` and cannot be withdrawn | Do not send tokens to the contract outside `fund` |
-| T11 | Storage archival makes a plan unusable | TTL extended on every touch; `extend_plan` is public | Nobody is obliged to extend; `extend_plan` does not extend the `Outstanding` entry, which only `fund` and `claim` extend; restoration is not exercised by tests |
+| T11 | Storage archival makes a plan unusable | TTL extended on every touch; `extend_plan` is public and also extends `Outstanding`; a contract test archives, restores and claims | Nobody is obliged to extend, and restoring an archived entry costs a fee |
 | T12 | Plan contention on one deployment | None | All `fund` and `claim` calls write the same `Outstanding` entry, so concurrent transactions on one deployment can conflict and be retried |
 | T13 | A cyclic or duplicated graph inflates payouts | `validateCallGraph` rejects cycles, duplicate edges, unreachable and unregistered services | None identified |
 | T14 | Prototype-style registry keys (`toString`, `__proto__`) | Lookups use `Object.hasOwn` | None identified |
