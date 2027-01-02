@@ -71,14 +71,16 @@ label: complexity:high
 label: type:docs
 label: type:feature
 label: type:test
-would create: feat(reconcile): durable reconciliation store [complexity:high, type:feature]
-would create: feat(events): decode funding and claim events from RPC [complexity:medium, type:feature]
-would create: feat(address): accept muxed addresses for payers and relayers [complexity:medium, type:feature]
-would create: feat(allocation): policy files [complexity:medium, type:feature]
 would create: test(allocation): property tests for allocation [complexity:medium, type:test]
-would create: docs(example): walkthrough with expected balances [complexity:trivial, type:docs]
-would create: feat(client): fee and resource preview before signing [complexity:trivial, type:feature]
-dry run for cascade889/cascade-sdk: 7 issues
+would create: feat(client): configurable inclusion fee [complexity:medium, type:feature]
+would create: feat(client): restore archived entries before a claim [complexity:high, type:feature]
+would create: feat(client): contract accounts as payers [complexity:high, type:feature]
+would create: feat(example): fund a plan from an x402 payment [complexity:high, type:feature]
+would create: feat(example): sign a plan in a browser wallet [complexity:medium, type:feature]
+would create: feat(example): index claims across plans [complexity:medium, type:feature]
+would create: test(e2e): run the example against a local network [complexity:medium, type:test]
+would create: docs(guide): choosing job ids and storing plans [complexity:trivial, type:docs]
+dry run for cascade889/cascade-sdk: 9 issues
 ```
 
 The real run (`bash scripts/create-issues.sh`, or with `--repo owner/name`) uses the `gh` CLI, updates labels in place and skips
@@ -89,10 +91,10 @@ within a Wave: include context, the affected code, acceptance criteria and the t
 
 | Interest | Where to start |
 |---|---|
-| Docs | The [walkthrough issue](../wave-issues.md) asks for expected balances before and after each claim |
+| Docs | Run the [three-agent demo](three-agent-demo.md) and report any step that is unclear |
 | Tests | Property tests for allocation (conservation, order independence, tie-breaking) |
-| Features | Muxed relayer addresses, policy files, fee preview, event fetching |
-| Contract | The contract repository's issues on storage archival tests, a second test token and decoded event fixtures |
+| Features | Inclusion fee settings, restoring archived entries, an x402 funding adapter, a browser wallet example |
+| Contract | The contract repository's issues on a second test token, decoded event fixtures and per-recipient events |
 
 ## Releases
 
