@@ -1,3 +1,5 @@
+<img src="docs/assets/banner.svg" alt="Cascade: one payment in, exact shares out" width="100%">
+
 # Cascade SDK
 
 [![CI](https://github.com/cascade889/cascade-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/cascade889/cascade-sdk/actions/workflows/ci.yml)
@@ -64,21 +66,35 @@ signed amount.
 |---|---|
 | Graph | `validateCallGraph`, `sharesFromPolicy` |
 | Allocation | `allocateExact`, `allocateWeights`, `MAX_RECIPIENTS`, `TOTAL_BPS` |
+| Policy files | `loadPolicy`, `assertMinimums` |
 | Plan | `buildPlan`, `deriveJobRef`, `derivePlanId`, `summarizePlan`, `planFingerprint` |
-| Chain | `CascadeClient` (`assertNetwork`, `prepareFund`, `prepareClaim`, `getPlan`, `signAndSubmit`), `fundArgs`, `claimArgs` |
+| Chain | `CascadeClient` (`assertNetwork`, `previewFund`, `prepareFund`, `prepareClaim`, `getPlan`, `getReceipts`, `sign`, `send`, `signAndSubmit`), `fundArgs`, `claimArgs` |
 | Reconciliation | `fundWithReconciliation`, `claimWithReconciliation`, `rpcChain`, `rpcClaimChain`, `reconcile` |
+| Durable flows | `fundDurably`, `claimDurably`, `rpcDurableChain`, `FileIntentStore`, `MemoryIntentStore` |
 | Receipts | `decodePlan`, `decodeEvent`, `matchesPlan` |
 | Vectors | `weightVectors`, `planIdVector`, `orderVector` |
 
 Errors are `CascadeError` with a `code` (`CYCLE`, `UNKNOWN_SERVICE`, `ZERO_PAYOUT`, `SUM_MISMATCH`, `NETWORK_MISMATCH`,
-`PLAN_CONFLICT`, `NOT_CONFIRMED`, and others; all 14 are listed in [docs/reference/errors.md](docs/reference/errors.md)).
+`PLAN_CONFLICT`, `NOT_CONFIRMED`, and others; all 18 are listed in [docs/reference/errors.md](docs/reference/errors.md)).
+
+## Surviving a restart
+
+`fundWithReconciliation` keeps its state in memory. When the process may die between sending and confirming, use the durable
+flow. It stores each transaction's hash before sending it, and a second run picks up where the first stopped:
+
+```ts
+const store = new FileIntentStore("./cascade-intents"); // one directory per process
+await fundDurably(rpcDurableChain(client, signer), store, plan);
+```
+
+How it works, and how to use your own database: [docs/reference/durable.md](docs/reference/durable.md).
 
 ## Documentation
 
 The [docs/](docs/README.md) folder is the source of the documentation site: [quick start](docs/quick-start.md) (runs offline),
 [concepts with worked numbers](docs/concepts.md), guides for [payers](docs/guides/payers.md),
 [recipients](docs/guides/recipients.md), [integrators](docs/guides/integrators.md),
-[reviewers](docs/guides/reviewers.md) and [maintainers](docs/guides/maintainers.md), the [SDK reference](docs/reference/sdk.md),
+[reviewers](docs/guides/reviewers.md) and [maintainers](docs/guides/maintainers.md), a [three-agent demo](docs/guides/three-agent-demo.md), the [SDK reference](docs/reference/sdk.md),
 the [threat model](docs/security/threat-model.md), [compatibility](docs/compatibility.md),
 [limitations](docs/limitations.md), [FAQ](docs/faq.md) and [troubleshooting](docs/troubleshooting.md). The contract has its own
 [documentation](https://github.com/cascade889/cascade-contract/tree/main/docs).
@@ -104,15 +120,16 @@ Node.js 20 and 22 in CI (documentation commands also run on 24.15.0). `@stellar/
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-The suite is 40 tests in 6 files and needs no network. Tests cover cycles, duplicate services, address normalization, rounding ties, zero payouts, large `i128` amounts,
-ordering, a network mismatch, lost-response retries for funding and claims, and the shared plan-id and ordering vectors.
+The suite is 75 tests in 10 files and needs no network. It covers call-graph checks, policy files, rounding ties, zero payouts,
+large `i128` amounts, ordering, a network mismatch, lost responses, restarts after a crash at each step of the durable flow, paged
+receipts, and the plan-id and ordering vectors shared with the contract.
 
 ## Current limitations
 
-- Addresses are `G...` and `C...`; `M...` and `W...` recipients are rejected.
+- Recipients are `G...` and `C...` addresses. `M...` works only as the fee source of a claim; `W...` is rejected.
 - Funding adapters for x402 or MPP are not included; the payer signs the `fund` transaction directly.
-- Reconciliation is in-process; durable retry storage is a [Wave issue](docs/wave-issues.md).
-- The example was run once on testnet against a contract deployed from the Wasm built in this workspace. No mainnet use.
+- The client does not send a separate restore transaction for an archived plan ([Wave issue](docs/wave-issues.md)).
+- Version 0.1.0 of the example was run once on testnet. No mainnet use.
 - Not audited. Testnet and local networks only.
 
 ## Related projects
@@ -125,9 +142,12 @@ deterministic allocation and claim reconciliation for agent jobs.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/wave-issues.md](docs/wave-issues.md). Security reports: [SECURITY.md](SECURITY.md).
 
-## Maintainer
+## Maintainers
 
-[cascade889](https://github.com/cascade889)
+| Maintainer | GitHub | Telegram |
+|---|---|---|
+| Cjay | [@Cjay-Cyber-2](https://github.com/Cjay-Cyber-2) | [@cjstixx12](https://t.me/cjstixx12) |
+| dontriimmaz | [@dontriimmaz](https://github.com/dontriimmaz) | |
 
 [![Contributors](https://contrib.rocks/image?repo=cascade889/cascade-sdk)](https://github.com/cascade889/cascade-sdk/graphs/contributors)
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Cascade: one payment in, exact shares out">
+  <rect width="1200" height="300" rx="16" fill="#0d1f2d"/>
+  <g fill="none" stroke="#4fd1c5" stroke-width="6" stroke-linecap="round">
+    <path d="M760 150H850"/>
+    <path d="M850 150C920 150 920 70 990 70H1040"/>
+    <path d="M850 150H1040"/>
+    <path d="M850 150C920 150 920 230 990 230H1040"/>
+  </g>
+  <circle cx="735" cy="150" r="25" fill="#f6c453"/>
+  <g fill="#4fd1c5"><circle cx="1065" cy="70" r="25"/><circle cx="1065" cy="150" r="19"/><circle cx="1065" cy="230" r="14"/></g>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="70" y="150" font-size="84" font-weight="700" fill="#ffffff">Cascade</text>
+    <text x="74" y="200" font-size="28" fill="#b8c7d3">One payment in, exact shares out</text>
+  </g>
+</svg>
