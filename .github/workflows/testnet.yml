@@ -1,0 +1,42 @@
+name: Testnet end to end
+
+# Started by hand. Deploys the contract to Stellar testnet and runs the three-agent example against it.
+# Accounts are generated in the job and funded by Friendbot; no secret is needed or stored.
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      contract_ref:
+        description: Branch, tag or commit of cascade-contract to deploy
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  testnet:
+    name: deploy and run the example on testnet
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # turns on pipefail, so a failure before a pipe fails the step
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cascade889/cascade-contract
+          ref: ${{ inputs.contract_ref || 'wave-build' }}
+          path: .contract
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: stellar/stellar-cli@v30.0.1
+      - name: Deploy
+        run: .contract/scripts/deploy-testnet.sh | tee -a "$GITHUB_ENV" "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fund once and pay three recipients
+        run: npm run example | tee -a "$GITHUB_STEP_SUMMARY"
