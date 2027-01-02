@@ -31,7 +31,7 @@ cascade-sdk/
   test/              vitest suites (see Testing)
   examples/three-agents.ts   testnet end-to-end example
   scripts/create-issues.sh   issue creation from docs/wave-issues.md
-  docs/              this documentation (GitBook root, see .gitbook.yaml)
+  docs/              this documentation (published by guide/)
 ```
 
 Dependency direction: `errors <- address <- allocation <- plan <- receipts <- transactions`, and `graph` depends on `address`
@@ -68,7 +68,7 @@ cascade-contract/
   src/events.rs    EVENT_VERSION, Funded, Claimed
   tests/common/mod.rs   fixture: Stellar Asset Contract token + Cascade registered with it, helpers
   tests/funding.rs, claims.rs, token_behaviour.rs, wasm_cost.rs
-  docs/            contract documentation (GitBook root, see .gitbook.yaml)
+  docs/            contract documentation (published by guide/)
   scripts/create-issues.sh
 ```
 
