@@ -5,14 +5,17 @@
  *   CASCADE_CONTRACT_ID=C... npm run example
  * Throwaway accounts are generated at runtime and funded by Friendbot. No key is written to disk.
  */
+import { readFileSync } from "node:fs";
 import { Keypair, Networks, TransactionBuilder } from "@stellar/stellar-sdk";
 import {
   CascadeClient,
   allocateWeights,
+  assertMinimums,
   buildPlan,
   claimWithReconciliation,
   deriveJobRef,
   fundWithReconciliation,
+  loadPolicy,
   rpcChain,
   rpcClaimChain,
   sharesFromPolicy,
@@ -68,15 +71,19 @@ const graph = validateCallGraph(
 
 // 2. The payer's policy: basis points per service. The graph alone grants nothing.
 const total = 10_000_000n; // 1 XLM in stroops
-const allocations = allocateWeights(
-  total,
-  sharesFromPolicy(graph, { orchestrator: 5000n, scraper: 3000n, summarizer: 2000n }),
+const policy = loadPolicy(
+  readFileSync(new URL("../test/fixtures/three-agents.policy.json", import.meta.url), "utf8"),
+  { services: Object.keys(registry) },
 );
+const allocations = allocateWeights(total, sharesFromPolicy(graph, policy.weights));
+assertMinimums(graph, allocations, policy.minAmounts);
 const plan = buildPlan({ jobRef: deriveJobRef(`demo-${Date.now()}`), payer: payer.publicKey(), total, allocations });
 console.log(summarizePlan(plan));
 
 // 3. Fund once. State is checked before every attempt, so a retry never funds twice.
 const client = new CascadeClient({ rpcUrl, networkPassphrase: Networks.TESTNET, contractId });
+const { totalFee } = await client.previewFund(plan);
+console.log(`funding fee: at most ${totalFee} stroops`);
 const before = await Promise.all(allocations.map((a) => xlm(a.recipient)));
 const funded = await fundWithReconciliation(rpcChain(client, signerFor(payer)), plan);
 console.log(`funded plan ${funded.planId}`);
