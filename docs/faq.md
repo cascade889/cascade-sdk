@@ -87,8 +87,8 @@ simulate on your network for the real figure.
 resubmit blindly.
 
 **What if my process dies after submitting?**
-Call `fundWithReconciliation` again with the same plan. It reads the chain first and will not fund twice. Intent is not persisted
-by the SDK itself yet.
+If you used `fundDurably`, call it again with the same plan and store. It finds the transaction that was sent and returns its
+result. `fundWithReconciliation` also reads the chain first, but it does not know about a transaction that is still in flight.
 
 **How do I know a claim happened?**
 The plan's allocation shows `claimed: true`, the recipient's token balance rises, and `cascade_claimed` is emitted.

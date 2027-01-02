@@ -23,6 +23,9 @@ cascade-sdk/
     plan.ts          Plan, deriveJobRef, derivePlanId, buildPlan, summarizePlan, planFingerprint
     receipts.ts      decodePlan, decodeEvent, matchesPlan, reconcile
     transactions.ts  CascadeClient, argument encoders, PlanChain/ClaimChain, reconciliation loops
+    policy.ts        loadPolicy, assertMinimums
+    store.ts         Intent, IntentStore, MemoryIntentStore, FileIntentStore
+    durable.ts       fundDurably, claimDurably, rpcDurableChain
     vectors.ts       weightVectors, planIdVector, orderVector
     index.ts         re-exports everything above
   test/              vitest suites (see Testing)
@@ -32,7 +35,8 @@ cascade-sdk/
 ```
 
 Dependency direction: `errors <- address <- allocation <- plan <- receipts <- transactions`, and `graph` depends on `address`
-and the `WeightedShare` type. There are no circular imports. `index.ts` is the only public entry point (`package.json`
+and the `WeightedShare` type. `policy` depends on `allocation` and `graph`, `store` only on `errors`, and `durable` on `store`,
+`plan`, `receipts` and the types of `transactions`. There are no circular imports. `index.ts` is the only public entry point (`package.json`
 `exports`); anything not re-exported there is private.
 
 ### Data flow in the SDK

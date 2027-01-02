@@ -71,7 +71,7 @@ assertI128(amount: bigint, what = "amount"): void
 
 | Function | Behaviour |
 |---|---|
-| `normalizeAddress` | Trims whitespace, upper-cases, and accepts only valid ed25519 public keys (`G...`) and contract ids (`C...`). Anything else, including `M...` and `W...`, throws `INVALID_ADDRESS` (`Not a valid G or C address: <input>`) |
+| `normalizeAddress` | Trims whitespace, upper-cases, and accepts only valid ed25519 public keys (`G...`) and contract ids (`C...`). Anything else throws `INVALID_ADDRESS`. The message for `M...` tells you to use the base `G...` account, and the one for `W...` names CAP-0084 |
 | `addressBytes` | XDR bytes of the address as an `ScVal`: 44 bytes for `G`, 40 for `C`. This is the sort key and the preimage part of the plan id |
 | `compareAddresses` | `Buffer.compare` over `addressBytes`; negative if `a` sorts first. Use it as the comparator for `Array.prototype.sort` |
 | `assertI128` | Throws `INVALID_AMOUNT` (`<what> is outside the contract's i128 range`) if `amount < 0` or `amount > I128_MAX` |

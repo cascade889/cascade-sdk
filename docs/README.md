@@ -51,7 +51,10 @@ Cascade changes the shape of that flow:
   caller cannot change the destination or the amount.
 - **Reconciles under uncertainty.** The SDK checks confirmed on-chain state before every submission, so a lost RPC
   response does not lead to a second funding or a second claim.
-- **Decodes receipts** (`get_plan` results and the two event types) into typed values.
+- **Survives a restart.** `fundDurably` and `claimDurably` write each transaction's hash to a store before sending it, so a
+  process that dies can be started again and will find what it already sent.
+- **Shows the cost first.** `previewFund` returns the fee before the payer signs.
+- **Fetches and decodes receipts** (`get_plan` results and the two event types) into typed values.
 
 ## What Cascade does not do
 
@@ -72,7 +75,7 @@ See [Limitations and known gaps](limitations.md) for the complete list with the 
 
 ## Status
 
-Cascade is pre-1.0 (version 0.1.0, unreleased). The contract is verified by host tests and by a compiled-Wasm cost test
+Cascade is pre-1.0 and not on npm. The contract is verified by host tests and by a compiled-Wasm cost test
 against mainnet per-transaction limits; the SDK is verified by unit tests with an in-memory chain. A one-off testnet run
 of the example is described in the repository README; the default test suites and the documentation here do not require a
 network. Use testnet and local networks only.

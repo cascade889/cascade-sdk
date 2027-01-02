@@ -22,21 +22,16 @@ link are tracked work.
 |---|---|---|
 | No audit | Neither repository has been audited, fuzzed or formally verified | Use testnet and local networks only |
 | No mainnet use | There is no mainnet deployment and none is supported | |
-| Archival and restoration | The SDK client does not issue or detect restore operations; no test exercises an archived plan | Contract issue "claim after archival and restoration" |
-| `extend_plan` does not extend `Outstanding` | Only `fund` and `claim` extend the contract-wide total; long idle periods could archive it | Document and operate around it; see [Events and storage](reference/events-and-storage.md) |
 | Single-entry contention | All `fund` and `claim` calls write `Outstanding` | Inherent to the current design |
 | Only the Stellar Asset Contract is tested | Cost and behavior with other SEP-41 tokens are unmeasured | Contract issue "measure claim cost with a token other than the Stellar Asset Contract" |
-| No durable reconciliation | The reconciliation loops are in-process; intent is not persisted | SDK issue "durable reconciliation store" |
-| No event fetching helper | `decodeEvent` decodes; fetching is left to the caller | SDK issue "decode funding and claim events from RPC" |
-| No `M...` or `W...` addresses | Rejected as recipients; not supported as sources | SDK issue "accept muxed addresses for payers and relayers" |
+| No `M...` or `W...` recipients | Rejected with `INVALID_ADDRESS`. An `M...` address is accepted as the fee source of a claim and resolves to its base account | |
+| Restoration is manual | The client does not send a separate restore transaction when a node asks for one | SDK issue "restore archived entries before a claim" |
+| File store has no locking | `FileIntentStore` is for one process per directory | Use your own `IntentStore` over a database for several workers |
 | Payer must be a `G` account in the SDK | `prepareFund` uses the payer as the transaction source and loads it with `getAccount` | |
-| No fee strategy | Inclusion fee is `BASE_FEE`; no fee bump, no fee preview | SDK issue "fee and resource preview before signing" |
-| No funding adapters | No x402 or MPP integration; the payer signs `fund` directly | |
-| No policy files | Policies are passed as in-memory objects | SDK issue "policy files" |
+| No fee strategy | Inclusion fee is `BASE_FEE`; no fee bump. `previewFund` shows the cost before signing | SDK issue "configurable inclusion fee" |
+| No funding adapters | No x402 or MPP integration; the payer signs `fund` directly | SDK issue "fund a plan from an x402 payment" |
 | No property-based tests | Allocation is covered by example and vector tests | SDK issue "property tests for allocation" |
-| No per-recipient view | A recipient's state is read from the whole plan | Contract issue "view for one recipient's claim state" |
 | No plan contents in events | Indexers must call `get_plan` to learn recipients | Contract issue "emit plan contents on funding" |
-| No deployment script | Deployment is manual (see the contract's deployment guide) | Contract issue "testnet deployment script" |
 | One-off testnet run | A one-off testnet run is described in the repository README; it is not part of CI and was not repeated for this documentation | |
 | Node.js only | The SDK uses `node:crypto` and `Buffer` | |
 | Not published | The SDK is not on npm; install from source | |

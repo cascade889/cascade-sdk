@@ -1,6 +1,6 @@
 # SDK reference: overview
 
-The package `@cascade889/cascade-sdk` re-exports eight modules from `src/index.ts`. This page lists every export; the linked
+The package `@cascade889/cascade-sdk` re-exports eleven modules from `src/index.ts`. This page lists every export; the linked
 pages give signatures, behaviour, errors and examples.
 
 Conventions used throughout:
@@ -30,28 +30,38 @@ Conventions used throughout:
 | `MAX_RECIPIENTS`, `TOTAL_BPS` | consts | `allocation.ts` | [Allocation and addresses](allocation.md) |
 | `Allocation`, `WeightedShare` | types | `allocation.ts` | [Allocation and addresses](allocation.md) |
 | `allocateExact`, `allocateWeights` | functions | `allocation.ts` | [Allocation and addresses](allocation.md) |
+| `PolicyDocument`, `LoadedPolicy` | types | `policy.ts` | [Policy files](policy.md) |
+| `loadPolicy`, `assertMinimums` | functions | `policy.ts` | [Policy files](policy.md) |
 | `Plan` | type | `plan.ts` | [Plans](plan.md) |
 | `deriveJobRef`, `derivePlanId`, `buildPlan`, `summarizePlan`, `planFingerprint` | functions | `plan.ts` | [Plans](plan.md) |
-| `OnChainAllocation`, `OnChainPlan`, `CascadeEvent`, `Reconciliation` | types | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md) |
+| `OnChainAllocation`, `OnChainPlan`, `CascadeEvent`, `CascadeReceipt`, `Reconciliation` | types | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md) |
 | `decodePlan`, `decodeEvent`, `matchesPlan`, `reconcile` | functions | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md), [Reconciliation](reconciliation.md) |
-| `Signer`, `CascadeConfig` | types | `transactions.ts` | [Client](client.md) |
+| `SUPPORTED_EVENT_VERSION` | const | `receipts.ts` | [Receipts and vectors](receipts-and-vectors.md) |
+| `Signer`, `CascadeConfig`, `SignedTransaction`, `FundPreview` | types | `transactions.ts` | [Client](client.md) |
 | `allocationToScVal`, `fundArgs`, `claimArgs` | functions | `transactions.ts` | [Client](client.md#argument-encoders) |
 | `CascadeClient` | class | `transactions.ts` | [Client](client.md) |
 | `PlanChain`, `ClaimChain` | types | `transactions.ts` | [Reconciliation](reconciliation.md) |
 | `rpcChain`, `rpcClaimChain` | functions | `transactions.ts` | [Reconciliation](reconciliation.md) |
 | `fundWithReconciliation`, `claimWithReconciliation` | functions | `transactions.ts` | [Reconciliation](reconciliation.md) |
+| `Intent`, `IntentStore` | types | `store.ts` | [Durable funding](durable.md#intent-stores) |
+| `MemoryIntentStore`, `FileIntentStore` | classes | `store.ts` | [Durable funding](durable.md#intent-stores) |
+| `DurableChain`, `DurableOptions`, `TransactionOutcome` | types | `durable.ts` | [Durable funding](durable.md) |
+| `rpcDurableChain`, `fundDurably`, `claimDurably` | functions | `durable.ts` | [Durable funding](durable.md) |
 | `WeightVector`, `weightVectors`, `planIdVector`, `orderVector` | type, consts | `vectors.ts` | [Receipts and vectors](receipts-and-vectors.md#shared-test-vectors) |
 
 ## Typical call order
 
 ```ts
 validateCallGraph(graph, registry)           // -> ValidatedGraph
-sharesFromPolicy(validated, policyBps)       // -> WeightedShare[]
+loadPolicy(json, { services })                // -> { weights, minAmounts }
+sharesFromPolicy(validated, weights)         // -> WeightedShare[]
 allocateWeights(total, shares)               // -> Allocation[]   (or allocateExact)
 buildPlan({ jobRef, payer, total, allocations })   // -> Plan
 summarizePlan(plan, decimals)                // -> string for the signer
-fundWithReconciliation(rpcChain(client, signer), plan)           // -> Reconciliation
-claimWithReconciliation(rpcClaimChain(client, signer), plan.planId, recipient)   // -> { recipient, amount }
+client.previewFund(plan)                     // -> { minResourceFee, totalFee, instructions }
+fundDurably(rpcDurableChain(client, signer), store, plan)        // -> Reconciliation   (or fundWithReconciliation)
+claimDurably(rpcDurableChain(client, signer), store, plan.planId, recipient)   // -> { recipient, amount }
+client.getReceipts(plan.planId, { startLedger })                 // -> CascadeReceipt[]
 ```
 
 ## Related references

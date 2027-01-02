@@ -11,6 +11,7 @@
 * [Recipients and relayers](guides/recipients.md)
 * [Integrators and developers](guides/integrators.md)
 * [Reviewers and security reviewers](guides/reviewers.md)
+* [Three-agent demo, step by step](guides/three-agent-demo.md)
 * [Maintainers and contributors](guides/maintainers.md)
 
 ## Reference
@@ -18,9 +19,11 @@
 * [SDK overview and export index](reference/sdk.md)
 * [Call graph](reference/graph.md)
 * [Allocation and addresses](reference/allocation.md)
+* [Policy files](reference/policy.md)
 * [Plans](reference/plan.md)
 * [Client and transactions](reference/client.md)
 * [Reconciliation](reference/reconciliation.md)
+* [Durable funding and claiming](reference/durable.md)
 * [Receipts and vectors](reference/receipts-and-vectors.md)
 * [Contract reference](reference/contract.md)
 * [Events and storage](reference/events-and-storage.md)

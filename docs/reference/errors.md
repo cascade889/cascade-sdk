@@ -29,8 +29,12 @@ Branch on `error.code`, not on the message. Messages include the offending value
 | `ZERO_PAYOUT` | `allocateExact`, `allocateWeights` | A recipient would receive 0 units | Raise the total, raise its weight, or drop it |
 | `SUM_MISMATCH` | `allocateExact`, `buildPlan` | Allocations do not sum to the total | Correct the amounts |
 | `NETWORK_MISMATCH` | `CascadeClient.assertNetwork` | The RPC node's passphrase differs from the configured one | Point `rpcUrl` and `networkPassphrase` at the same network |
-| `PLAN_CONFLICT` | `reconcile`, and so both funding loops | A plan with this id exists on-chain with different contents | Do not retry. Investigate: another payer cannot cause this, so the payer funded a different plan under the same job reference. Use a new job reference |
-| `NOT_CONFIRMED` | `getPlan`, `signAndSubmit`, both reconciliation loops | A read or submission could not be confirmed: simulation failed, submission rejected, transaction `FAILED` or `NOT_FOUND`, plan not funded, attempts exhausted | Read the message and the plan state before retrying; see [Troubleshooting](../troubleshooting.md) |
+| `PLAN_CONFLICT` | `reconcile`, and so every funding flow; `fundDurably` when the store holds another plan under the same key | A plan with this id exists with different contents | Do not retry. Investigate: another payer cannot cause this, so the payer funded a different plan under the same job reference. Use a new job reference |
+| `SIMULATION_FAILED` | `previewFund` | The RPC node could not simulate the funding transaction | Read the message: it carries the host error, for example `Error(Contract, #1)` for a plan that is already funded |
+| `INVALID_POLICY` | `loadPolicy` | The policy document is malformed, its basis points do not total 10,000, or it names a service twice or one you do not know | Fix every field listed in the message; each problem has its path, such as `$.services[1].bps` |
+| `BELOW_MINIMUM` | `assertMinimums` | A service would receive less than the policy's `minAmount` | Raise the total or change the policy |
+| `STORE_ERROR` | `FileIntentStore` | An intent record cannot be read, or its key has characters that are not allowed | Inspect the file named in the message before you run again. The SDK stops here because guessing could send a second transaction |
+| `NOT_CONFIRMED` | `getPlan`, `sign`, `send`, `signAndSubmit`, the reconciliation loops, `fundDurably`, `claimDurably` | A read or submission could not be confirmed: simulation failed, submission rejected, transaction `FAILED` or `NOT_FOUND`, plan not funded, attempts exhausted | Read the message and the plan state before retrying; see [Troubleshooting](../troubleshooting.md) |
 
 `CascadeError` is only raised by the SDK's own checks. Errors from the network layer (for example a failed `fetch`, RPC errors
 and the `simulation incorrect:` error from `prepareTransaction`) are ordinary `Error` instances.

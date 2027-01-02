@@ -42,7 +42,8 @@ Notes:
 
 - It identifies events by the first topic only. It does **not** check which contract emitted the event, so filter by contract id in
   the RPC request (or compare `event.contractId`) first.
-- It does not check `version`. If a future contract version changes the layout, branch on `version` before trusting other fields.
+- It does not check `version`. `CascadeClient.getReceipts` does: it skips events whose version is not `SUPPORTED_EVENT_VERSION` (1).
+  If you call `decodeEvent` yourself, compare `version` before trusting other fields.
 - If the first topic matches but the remaining topics or data are missing, the underlying conversion throws; wrap decoding of
   untrusted streams in `try`/`catch`.
 - Events emitted by the settlement token in the same transaction (for example `transfer`) return `null`.
@@ -56,6 +57,15 @@ Observed result for a funded event built from fixtures:
 
 (`total` is a `bigint`; it is printed as a string here because JSON cannot carry `bigint`.) The wire layout is documented on
 [Events and storage](events-and-storage.md).
+
+## `CascadeReceipt`
+
+```ts
+type CascadeReceipt = CascadeEvent & { id: string; ledger: number; closedAt: string; txHash: string };
+```
+
+What `CascadeClient.getReceipts` returns: a decoded event plus where it happened. `id` is the RPC event id, `closedAt` the ledger
+close time as the RPC reports it.
 
 ## `matchesPlan` and `reconcile`
 

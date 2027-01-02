@@ -43,7 +43,7 @@ client.config: CascadeConfig
 client.server: rpc.Server        // the underlying @stellar/stellar-sdk RPC client
 ```
 
-The `server` property is public so that you can call other RPC methods (events, ledger entries, fee stats) with the same
+The `server` property is public so that you can call other RPC methods (ledger entries, fee stats, events of every plan) with the same
 connection.
 
 ### `assertNetwork(): Promise<void>`
@@ -67,10 +67,26 @@ simulation fails, `prepareTransaction` throws a plain `Error` whose message star
 host error, for example `Error(Contract, #1)` when the plan id is already funded (see [Contract reference](contract.md)); it is not a
 `CascadeError`.
 
+### `previewFund(plan: Plan): Promise<FundPreview>`
+
+Simulates the funding transaction and returns its cost without assembling or signing it, so the payer can see the fee next to
+the plan summary.
+
+```ts
+interface FundPreview {
+  minResourceFee: bigint;  // stroops, from simulation
+  totalFee: bigint;        // minResourceFee + BASE_FEE: what prepareFund bids
+  instructions: number;    // CPU instructions the transaction declares
+}
+```
+
+It runs the same recipient and network checks as `prepareFund`. A failed simulation throws `SIMULATION_FAILED` with the host error.
+
 ### `prepareClaim(planId: string, recipient: string, source: string)`
 
 Same flow for `claim(plan_id, recipient)`. `source` is the account that pays the fee and signs: the recipient, a relayer or the
-payer. It does not have to be the recipient. The method does not check that `recipient` is part of the plan; the contract does.
+payer. It does not have to be the recipient. An `M...` source resolves to its base `G...` account, because Soroban transactions
+cannot have a muxed source; a contract source is rejected. The method does not check that `recipient` is part of the plan; the contract does.
 
 ### `getPlan(planId: string, source: string): Promise<OnChainPlan | null>`
 
@@ -83,21 +99,41 @@ Simulates `get_plan` from `source` (an existing account; nothing is signed or su
 
 Because it reads by simulation, the result reflects the RPC node's current ledger, not a signed receipt.
 
+### `getReceipts(planId: string, opts: { startLedger: number }): Promise<CascadeReceipt[]>`
+
+Returns the funded and claimed events of one plan, oldest first, each with `id`, `ledger`, `closedAt` and `txHash`.
+
+- It filters by your contract id and by plan id on the node, and follows the cursor until the scan reaches the latest ledger.
+- Events with a schema version other than `SUPPORTED_EVENT_VERSION` are skipped without an error.
+- `startLedger` must be inside the node's retention window; otherwise the node's own error is thrown. RPC nodes keep events for a
+  limited time, so store receipts yourself if you need them later.
+
+### `sign(tx, signer): Promise<SignedTransaction>`
+
+Signs without sending and returns `{ hash, xdr, expiresAt }`. The hash is fixed by the signed content, so you can write it down
+before anything reaches the network. `expiresAt` is the Unix time after which the transaction can no longer be included. A
+transaction with no expiry throws `NOT_CONFIRMED`, because its outcome could stay unknown forever.
+
+### `send(tx: SignedTransaction, retryDelayMs = 1000): Promise<void>`
+
+Sends a signed transaction. `PENDING` and `DUPLICATE` both count as accepted. `TRY_AGAIN_LATER` is retried with the same signed
+envelope, up to 5 times in total. `ERROR` throws `NOT_CONFIRMED` with the transaction result XDR when the node supplies one.
+
 ### `signAndSubmit(tx, signer, timeoutMs = 60_000)`
 
 ```ts
 signAndSubmit(tx: { toXDR(): string }, signer: Signer, timeoutMs?: number): Promise<rpc.Api.GetSuccessfulTransactionResponse>
 ```
 
-1. `signer.signTransaction(tx.toXDR(), passphrase)`, then parses the result.
-2. `server.sendTransaction`. If the status is `ERROR`, throws `NOT_CONFIRMED` (`Submission rejected`).
+1. `sign(tx, signer)`.
+2. `send(signed)`.
 3. Polls `pollTransaction(hash)` once per second for `ceil(timeoutMs / 1000)` attempts.
 4. If the final status is not `SUCCESS`, throws `NOT_CONFIRMED` (`Transaction <hash> ended as <status>`), for example `FAILED`
    or `NOT_FOUND`.
 
 `NOT_FOUND` means the transaction was not seen in the window; it can still land later. Do not resubmit blindly; read the
-plan, as the reconciliation loops do. Other `sendTransaction` statuses (`PENDING`, `DUPLICATE`, `TRY_AGAIN_LATER`) are not
-treated specially: the method polls the hash and reports what it finds.
+plan, as the reconciliation loops do, or use [`fundDurably`](durable.md), which waits for the transaction to expire before it
+signs another.
 
 The transaction fee is `BASE_FEE` plus the simulated resource fee. There is no fee bumping or retry with a higher fee.
 
@@ -122,5 +158,5 @@ The encodings match the contract's spec (see [Contract reference](contract.md#ab
 
 - It does not restore archived ledger entries (it ignores a `restorePreamble` in simulation output).
 - It does not retry, bump fees or manage sequence numbers beyond fetching the account before each build.
-- It does not fetch events (use `client.server.getEvents` and `decodeEvent`).
+- It does not index events across plans (use `client.server.getEvents` and `decodeEvent`).
 - It does not support a contract account as the payer: the payer is the transaction source and is loaded with `getAccount`.

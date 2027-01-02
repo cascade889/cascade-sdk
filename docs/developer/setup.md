@@ -18,7 +18,7 @@ Use `npm ci`, not `npm install`: the lockfile pins every dependency and `@stella
 |---|---|---|
 | `npm run typecheck` | `tsc --noEmit` | Type check `src`, `test`, `examples`, `vitest.config.ts` with strict settings and `noUncheckedIndexedAccess` |
 | `npm run lint` | `eslint .` | ESLint with `@eslint/js` recommended and `typescript-eslint` recommended; ignores `dist` and `node_modules` |
-| `npm test` | `vitest run` | Runs `test/**/*.test.ts` (6 files, 40 tests) |
+| `npm test` | `vitest run` | Runs `test/**/*.test.ts` (10 files, 75 tests) |
 | `npm run build` | `tsc -p tsconfig.build.json` | Compiles `src` to `dist` with declarations |
 | `npm run example` | `tsx examples/three-agents.ts` | Testnet run; needs `CASCADE_CONTRACT_ID` |
 
@@ -55,7 +55,7 @@ cargo test --locked
 |---|---|
 | `cargo fmt --all --check` | Formatting |
 | `cargo clippy --locked --all-targets -- -D warnings` | Lints, warnings are errors |
-| `cargo test --locked` | 17 host tests (the cost test is ignored) |
+| `cargo test --locked` | 19 host tests (the cost test is ignored) |
 | `stellar contract build` | Compile the Wasm to `target/wasm32v1-none/release/cascade_contract.wasm` |
 | `cargo test --locked --release --test wasm_cost -- --ignored --nocapture` | Cost test against mainnet per-transaction limits |
 

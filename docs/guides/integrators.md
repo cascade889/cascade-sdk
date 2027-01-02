@@ -77,10 +77,20 @@ policy (yours) ───┘                                                     
 Build the plan in one place that has access to the trusted registry and policy, persist `plan.planId`, `plan.jobRef` and
 `planFingerprint(plan)` in your own database, and let the funding step be the only code that holds a signer.
 
-Persist before you submit. The in-process reconciliation loops forget everything if the process dies; the plan id is
-deterministic, so after a restart you can call `fundWithReconciliation` again with the same plan (rebuilt from the stored
-`jobRef`, payer, total and allocations) and it will find the confirmed state instead of funding twice. A durable intent store is
-a [Wave issue](../wave-issues.md) and is not part of the SDK yet.
+Persist before you submit. `fundDurably` and `claimDurably` do this for you: each signed transaction's hash and expiry go into
+an `IntentStore` before the transaction is sent, so a process that dies at any point can be started again with the same plan and
+store and will find the transaction it already sent.
+
+```ts
+import { FileIntentStore, fundDurably, rpcDurableChain } from "@cascade889/cascade-sdk";
+
+const store = new FileIntentStore("./cascade-intents"); // one directory per process
+await fundDurably(rpcDurableChain(client, signer), store, plan);
+```
+
+To keep intents in your own database, implement the two methods of `IntentStore`. See
+[Durable funding and claiming](../reference/durable.md). The simpler `fundWithReconciliation` keeps its state in memory and
+suits scripts and tests.
 
 ## Custom chains: `PlanChain` and `ClaimChain`
 
@@ -110,8 +120,18 @@ part of this in another language; see [Receipts and vectors](../reference/receip
 **Plan state.** `client.getPlan(planId, source)` simulates `get_plan` and decodes the result with `decodePlan`. `source` must be
 an existing account. Contract error 2 (`PlanNotFound`) becomes `null`; any other simulation error throws `NOT_CONFIRMED`.
 
-**Events.** The SDK decodes events but does not fetch them. With the RPC client you already have, fetch contract events and
-pass each event's topics and value to `decodeEvent`:
+**Receipts of one plan.** `client.getReceipts(planId, { startLedger })` fetches the plan's `cascade_funded` and
+`cascade_claimed` events, pages through the results and returns them in ledger order with ledger, time and transaction hash:
+
+```ts
+for (const r of await client.getReceipts(plan.planId, { startLedger })) {
+  console.log(r.ledger, r.kind, r.txHash);
+}
+```
+
+`startLedger` must lie inside the node's event retention window.
+
+**Events of every plan.** An indexer fetches contract events itself and passes each event's topics and value to `decodeEvent`:
 
 ```ts
 const res = await client.server.getEvents({
@@ -139,7 +159,7 @@ transaction and decode to `null`.
 - [ ] Job ids are unique per payment; the job id is stored next to the plan id.
 - [ ] The signer is a wallet or key service, not a secret in an environment variable.
 - [ ] `networkPassphrase` and `rpcUrl` come from the same configuration entry and are checked at start-up.
-- [ ] Retries go through `fundWithReconciliation` and `claimWithReconciliation`, not through a bare resubmission.
+- [ ] Retries go through `fundDurably` and `claimDurably` with a store that survives a restart, not through a bare resubmission.
 - [ ] You decided who restores or extends storage for plans that remain unclaimed (see
       [Events and storage](../reference/events-and-storage.md)).
 - [ ] You know the [limitations](../limitations.md), in particular: no cancellation, 16 recipients, one token.
@@ -147,5 +167,5 @@ transaction and decode to `null`.
 ## What the SDK leaves to you
 
 Fee strategy (it builds transactions with `BASE_FEE` as the inclusion fee and adds the simulated resource fee), fee bumping,
-account funding, trustline setup for recipients, durable storage of intent, event polling, and restoring archived entries.
+account funding, trustline setup for recipients, continuous event polling, and restoring archived entries.
 See [Client reference](../reference/client.md) for what each method does and does not do.

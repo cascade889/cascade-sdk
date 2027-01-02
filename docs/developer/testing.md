@@ -2,7 +2,7 @@
 
 ## SDK suites
 
-Run everything with `npm test` (vitest, no network). The 40 tests in 6 files:
+Run everything with `npm test` (vitest, no network). The 75 tests in 10 files:
 
 | File | What it covers |
 |---|---|
@@ -12,6 +12,10 @@ Run everything with `npm test` (vitest, no network). The 40 tests in 6 files:
 | `test/receipts.test.ts` | Decoding `cascade_funded` and `cascade_claimed` events from fixtures, ignoring unrelated events, decoding `get_plan` |
 | `test/reconcile.test.ts` | Funding on a fake ledger with zero, one and two lost responses, `PLAN_CONFLICT`, `NOT_CONFIRMED`, `reconcile`, claim with a lost response, unfunded plan and non-recipient |
 | `test/network.test.ts` | `NETWORK_MISMATCH` when the node reports a different passphrase |
+| `test/client.test.ts` | On a faked RPC: cost preview, paged receipts, skipped event versions, signing, resending after `TRY_AGAIN_LATER`, `M...` sources |
+| `test/policy.test.ts` | `loadPolicy` error paths, the three-agent fixture, `assertMinimums` |
+| `test/store.test.ts` | `MemoryIntentStore` and `FileIntentStore`: atomic replacement, unreadable records, invalid keys |
+| `test/durable.test.ts` | `fundDurably` and `claimDurably` restarted after a crash at each step, lost responses, expired transactions, attempt limits |
 
 Helpers: `test/helpers.ts` exports `kp(i)` and `addr(i)`, deterministic ed25519 keys from the seed `Buffer.alloc(32, i + 1)`.
 Never use them on a network.
@@ -44,12 +48,13 @@ compute shares.
 
 ## Contract suites
 
-`cargo test --locked` runs 17 tests; a further one is `#[ignore]`d.
+`cargo test --locked` runs 19 tests; a further one is `#[ignore]`d.
 
 | File | Tests |
 |---|---|
 | `tests/funding.rs` (10) | Funding moves the total, stores the plan, emits the event; payer authorization tree; a different recipient list is not covered by an authorization; duplicate job rejected even after the last claim; another payer cannot occupy a job reference; invalid allocations move nothing; insufficient balance leaves no plan; cap accepted and cap + 1 rejected; plan id vector; host order vector |
-| `tests/claims.rs` (5) | A relayed claim needs no authorization and pays the stored recipient; partial claims keep balances consistent; `outstanding` across plans; double claim, stranger and unknown plan; `extend_plan` restores the full TTL |
+| `tests/archival.rs` (1) | A partly claimed plan is archived, restored, and the remaining share is claimed once |
+| `tests/claims.rs` (6) | A relayed claim needs no authorization and pays the stored recipient; partial claims keep balances consistent; `outstanding` across plans; double claim, stranger and unknown plan; `extend_plan` restores the full TTL of the plan and `Outstanding`; `get_share` reads one recipient |
 | `tests/token_behaviour.rs` (2) | A failing transfer leaves the claim available; a fee-on-transfer token is rejected at funding (uses a hand-written test token contract) |
 | `tests/wasm_cost.rs` (1, ignored) | Resource use of the compiled Wasm at 16 recipients against mainnet per-transaction limits |
 
@@ -83,5 +88,5 @@ accounts generated at runtime and writes no key to disk.
 
 ## What is not tested yet
 
-Storage archival and restoration, a SEP-41 token other than the Stellar Asset Contract (cost and behaviour), property-based
-allocation tests, event fetching through RPC, and a local-network test. Each has an issue on the Wave issue pages.
+The cost of a SEP-41 token other than the Stellar Asset Contract, property-based allocation tests, and a local-network test.
+Each has an issue on the Wave issue pages.

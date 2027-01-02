@@ -32,6 +32,8 @@ tables see [Errors](reference/errors.md).
 | `Allocations sum to X, expected Y` | Exact amounts do not add up | Correct them (`allocateExact`/`buildPlan`) |
 | `total is outside the contract's i128 range` | Total above `2^127 - 1` or negative | Use a smaller `bigint` |
 | `jobRef must be 64 lowercase hex characters` | Wrong length or upper-case hex | Use `deriveJobRef` |
+| `INVALID_POLICY: $.services[1].bps: ...` | A field of the policy document is wrong | Fix each listed path; the message names all problems at once |
+| `... would receive X, minimum is Y` (`BELOW_MINIMUM`) | The total is too small for the policy's minimum amounts | Raise the total or change the policy |
 | `Not a valid G or C address: ...` | Typo, truncated key, or an `M...`/`W...` address | Use a plain `G`/`C` address |
 
 ## Connecting
@@ -52,7 +54,9 @@ tables see [Errors](reference/errors.md).
 | Simulation fails inside the token (insufficient balance, not authorized) | The payer lacks tokens or a trustline | Fund the payer account in the contract's token |
 | `Plan <id> exists on-chain with different contents` (`PLAN_CONFLICT`) | The id is taken by a plan with other recipients or amounts | Stop. Use a new job reference. Check how your system produced two different plans for one job |
 | `Plan not confirmed after 3 attempts: ...` (`NOT_CONFIRMED`) | Every attempt failed or never appeared on-chain | Read the embedded last error; check balances, fees and RPC health; read the plan before retrying |
-| `Submission rejected` | `sendTransaction` returned status `ERROR` | Check the payer's sequence number, fee and balance; the error XDR is in the node's response |
+| `... is not a readable intent record` (`STORE_ERROR`) | A file in the intent directory was edited or damaged | Look up the plan on-chain first, then remove the file by hand if the plan is settled |
+| `The RPC node did not accept the transaction after 5 tries` | The node kept answering `TRY_AGAIN_LATER` | Wait or use another RPC node, then run the same call again |
+| `Submission rejected` | `sendTransaction` returned status `ERROR` | Check the payer's sequence number, fee and balance; the error XDR is in the message |
 | `Transaction <hash> ended as NOT_FOUND` | Not seen within 60 seconds (congestion, low fee, node lag) | Wait, then call the same function again; it reads state first. Look the hash up in an explorer |
 | `Transaction <hash> ended as FAILED` | The transaction ran and reverted | Find the contract error in the transaction result; see the code table |
 

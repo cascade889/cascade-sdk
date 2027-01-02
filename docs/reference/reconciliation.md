@@ -114,8 +114,8 @@ the same index. Claim flags and the `claimed` total are ignored: a partly claime
 - **Exactly-once funding under lost responses**, provided `getPlan` returns confirmed state and the plan id is unique. The
   contract enforces uniqueness itself (`PlanExists`), so even a bug here cannot create a second funded plan.
 - **Idempotent claims.** A claim on an already claimed share is not submitted, and if two parties race, the contract pays once.
-- **In-process only.** State is not persisted. After a crash call the same function again with the same plan; it will find the
-  confirmed state. A durable intent store is tracked as a [Wave issue](../wave-issues.md).
+- **In-process only.** These two loops keep nothing on disk. After a crash, a transaction that was sent but not yet confirmed is
+  unknown to them. Use [`fundDurably` and `claimDurably`](durable.md) when the process may die between sending and confirming.
 - **Trust in the read path.** `getPlan` through `rpcChain` is a simulation against the RPC node. A node that returns false state
   can mislead the loop.
 - **Failures that are not transient.** If every attempt fails for a permanent reason (insufficient balance, wrong token), the loop

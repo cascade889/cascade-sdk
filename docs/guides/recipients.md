@@ -66,15 +66,15 @@ once: one succeeds and the other sees `AlreadyClaimed` or finds the flag already
 
 The tokens arrive in your account as an ordinary token transfer. Check with your normal balance query for the token, or read
 the plan again: your allocation now has `claimed: true`, and `plan.claimed` has grown by your amount. The contract's event
-stream also contains `cascade_claimed` for your claim; decode it with `decodeEvent` (see
-[Receipts and vectors](../reference/receipts-and-vectors.md)).
+stream also contains `cascade_claimed` for your claim; `client.getReceipts(planId, { startLedger })` returns it with the
+transaction hash (see [Client and transactions](../reference/client.md)).
 
 ## Relayers
 
 A relayer is any account that submits claims for others. It pays the network fee and receives nothing from the contract.
 `prepareClaim(planId, recipient, source)` takes the fee-paying account as `source`. The contract call itself needs no
 authorization, so the relayer needs no permission from the recipient. Fee cost at the 16-recipient cap on the test
-environment's fee schedule is about 1.15 million stroops for a claim (see [Compatibility](../compatibility.md#measured-cost));
+environment's fee schedule is 1,145,866 stroops (0.1145866 lumens) for a claim (see [Compatibility](../compatibility.md#measured-cost));
 the figure on a live network will differ, and simulation gives the real value.
 
 ## Keeping the plan alive
@@ -83,8 +83,8 @@ Plans and the contract's own entries live in Soroban storage with a time to live
 extends the plan entry to about 90 days when fewer than about 30 days remain. If nobody touches a plan for longer than that,
 the entry can be archived. Anyone can call `extend_plan(plan_id)` to extend it, and an archived entry must be restored with the
 standard restore operation before it can be used. The SDK does not issue restore transactions itself; if a simulation reports
-that a restore is needed, restore the footprint first and then claim. The details, including one entry that `extend_plan`
-does not extend, are in [Events and storage](../reference/events-and-storage.md).
+that a restore is needed, restore the footprint first and then claim. The details are in
+[Events and storage](../reference/events-and-storage.md).
 
 ## Common mistakes and troubleshooting
 
